@@ -13,12 +13,15 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 生命周期回调执行器：按注解查找 {@code @Init} / {@code @Destroy} 方法并调用。
+ * 生命周期回调执行器 {@code InitDestroyLifecycle}：按注解查找 {@code @Init} / {@code @Destroy} 方法并调用。
  *
  * <p>只认 public、无参、返回 {@code void} 的实例方法；签名不符直接报错，避免回调"看似写了但从未执行"。
  * 同一类型上的多个回调按方法名排序后依次执行，保证顺序确定（反射返回的方法顺序在 JVM 规范中未定义）。
+ *
+ * <p>本类只负责"怎么调"，不负责"何时调、按什么顺序销毁"：初始化在依赖注入完成后由工厂调用，
+ * 销毁在关闭时由工厂按初始化成功顺序逆序调用。
  */
-public final class LifecycleInvoker {
+public final class InitDestroyLifecycle {
 
     private static final Comparator<Method> METHOD_ORDER =
             Comparator.comparing(Method::getName)

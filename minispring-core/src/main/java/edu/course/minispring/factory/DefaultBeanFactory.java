@@ -13,7 +13,7 @@ import edu.course.minispring.exception.CyclicDependencyException;
 import edu.course.minispring.exception.NoSuchBeanException;
 import edu.course.minispring.exception.ProxyTypeException;
 import edu.course.minispring.internal.ConstructorResolver;
-import edu.course.minispring.internal.LifecycleInvoker;
+import edu.course.minispring.internal.InitDestroyLifecycle;
 import edu.course.minispring.scope.Scope;
 
 import java.lang.reflect.Constructor;
@@ -49,7 +49,7 @@ public class DefaultBeanFactory implements BeanFactory {
     private final Map<String, BeanDefinition> definitions;
     private final Map<ScopeType, Scope> scopes;
     private final ConstructorResolver constructorResolver;
-    private final LifecycleInvoker lifecycleInvoker = new LifecycleInvoker();
+    private final InitDestroyLifecycle lifecycleInvoker = new InitDestroyLifecycle();
     private final ProxyFactory proxyFactory = new ProxyFactory();
     private final List<MethodInterceptor> interceptors;
 
