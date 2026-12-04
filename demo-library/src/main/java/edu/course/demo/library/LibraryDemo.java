@@ -14,7 +14,8 @@ import edu.course.minispring.ScopeType;
  * }</pre>
  *
  * <p>观察点：同一本书第二次借阅被拒绝且不新增记录、不产生事件；教师借期 30 天、学生 14 天；
- * 归还后重新可借；监听器与容器统计的数值。
+ * 归还后重新可借；维护中的书不可借、未借出的书不可归还（状态模式的拒绝路径）；
+ * 监听器与容器统计的数值。
  */
 public final class LibraryDemo {
 
@@ -39,6 +40,9 @@ public final class LibraryDemo {
             BookCatalog catalog = context.getBean(BookCatalog.class);
             catalog.add(new Book("BOOK-1", "设计模式"));
             catalog.add(new Book("BOOK-2", "Java 编程思想"));
+            catalog.add(new Book("BOOK-3", "重构"));
+            catalog.add(new Book("BOOK-4", "领域驱动设计"));
+            catalog.find("BOOK-3").markMaintenance();
 
             EmailNoticeSender sender = context.getBean(EmailNoticeSender.class);
             AuditListener auditListener = new AuditListener();
@@ -53,9 +57,12 @@ public final class LibraryDemo {
                     new BorrowRequest("T-001", UserCategory.TEACHER, "BOOK-2")));
             print("重复借阅 BOOK-1", library.borrow(
                     new BorrowRequest("S-002", UserCategory.STUDENT, "BOOK-1")));
-            System.out.println("归还 BOOK-1：" + library.returnBook("BOOK-1"));
+            printReturn("归还 BOOK-1", library.returnBook("BOOK-1"));
             print("归还后再次借阅 BOOK-1", library.borrow(
                     new BorrowRequest("S-002", UserCategory.STUDENT, "BOOK-1")));
+            print("借阅维护中的 BOOK-3", library.borrow(
+                    new BorrowRequest("S-003", UserCategory.STUDENT, "BOOK-3")));
+            printReturn("归还从未借出的 BOOK-4", library.returnBook("BOOK-4"));
 
             BorrowRecordStore store = context.getBean(BorrowRecordStore.class);
             System.out.println("借阅记录数：" + store.count());
@@ -81,5 +88,9 @@ public final class LibraryDemo {
         System.out.println(title + "：" + (outcome.accepted()
                 ? "成功，借期 " + outcome.loanDays() + " 天"
                 : "拒绝，" + outcome.reason()));
+    }
+
+    private static void printReturn(String title, ReturnOutcome outcome) {
+        System.out.println(title + "：" + (outcome.accepted() ? "成功" : "拒绝，" + outcome.reason()));
     }
 }
