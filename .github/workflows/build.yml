@@ -1,0 +1,55 @@
+name: build
+
+# 可复用工作流：main 与三条开发分支各自的 CI 文件通过 workflow_call 调用它，
+# 避免四个文件里重复维护同一套构建步骤。
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: 构建与测试（JDK 21）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: 构建并运行全部测试
+        run: mvn -B -ntp clean verify
+
+      - name: 运行场地演示
+        run: >-
+          java -Dstdout.encoding=UTF-8
+          -cp "demo-venue/target/classes:minispring-core/target/classes"
+          edu.course.demo.venue.VenueDemo
+
+      - name: 运行图书借阅演示（邮件渠道）
+        run: >-
+          java -Dstdout.encoding=UTF-8
+          -cp "demo-library/target/classes:minispring-core/target/classes"
+          edu.course.demo.library.LibraryDemo
+
+      - name: 运行图书借阅演示（短信适配器）
+        run: >-
+          java -Dstdout.encoding=UTF-8
+          -cp "demo-library/target/classes:minispring-core/target/classes"
+          edu.course.demo.library.SmsLibraryDemo
+
+      - name: 上传测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: minispring-tests/target/surefire-reports/
+          if-no-files-found: ignore

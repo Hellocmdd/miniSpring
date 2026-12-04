@@ -1,0 +1,16 @@
+name: CI · feat/a-container-core
+
+# A 的开发分支：框架核心与图书借阅业务核心。
+on:
+  push:
+    branches: ["feat/a-container-core"]
+  pull_request:
+    branches: ["feat/a-container-core"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/build.yml

@@ -1,0 +1,16 @@
+name: CI · feat/c-metrics-venue
+
+# C 的开发分支：BeanFactory 统计装饰器、场地业务与短信适配。
+on:
+  push:
+    branches: ["feat/c-metrics-venue"]
+  pull_request:
+    branches: ["feat/c-metrics-venue"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/build.yml
