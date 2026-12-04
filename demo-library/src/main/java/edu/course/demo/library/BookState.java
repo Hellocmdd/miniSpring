@@ -1,52 +1,38 @@
 package edu.course.demo.library;
 
 /**
- * 图书状态：可借、已借出、维护中。
+ * 图书状态（状态模式）：每个状态自己回答"能不能借、能不能还"。
  *
- * <p>三个常量与各自的判定能力放在一起，使"某状态下能否借/能否还"只有一处定义；
- * 新增状态时必须同时补齐这两个判断，编译器会强制补全 switch，避免漏分支。
+ * <p>{@link Book} 只持有当前状态并在动作完成后替换成下一个状态，不写 {@code if}/{@code switch}
+ * 分支，因此新增状态只需要新增实现类，不改已有代码。状态对象无数据、可共享，
+ * 三个实现各自用 {@code INSTANCE} 常量暴露，避免重复创建。
+ *
+ * <p>允许的转换：{@link AvailableState} → {@link BorrowedState} → {@link AvailableState}；
+ * {@link AvailableState} → {@link MaintenanceState}。维护中的书没有任何出向转换：
+ * 送修期间不允许借阅，也不存在"归还"语义。
+ *
+ * @see Book#state()
  */
-public enum BookState {
-
-    /** 可借：仅该状态允许借出。 */
-    AVAILABLE("可借"),
-
-    /** 已借出：仅该状态允许归还。 */
-    BORROWED("已借出"),
-
-    /** 维护中：既不接受借出也不接受归还。 */
-    MAINTENANCE("维护中");
-
-    private final String displayName;
-
-    BookState(String displayName) {
-        this.displayName = displayName;
-    }
+public interface BookState {
 
     /**
-     * 返回中文显示名，用于回执与异常消息。
+     * 面向使用者的状态名称，会出现在错误消息与演示输出中。
      *
-     * @return 状态的中文名称
+     * @return 中文状态名，例如"可借"
      */
-    public String displayName() {
-        return displayName;
-    }
+    String displayName();
 
     /**
-     * 判断当前状态是否允许借出。
+     * 当前状态是否允许借出。
      *
-     * @return 仅 {@link #AVAILABLE} 返回 {@code true}
+     * @return 允许借出返回 {@code true}
      */
-    public boolean canBeBorrowed() {
-        return this == AVAILABLE;
-    }
+    boolean canBeBorrowed();
 
     /**
-     * 判断当前状态是否允许归还。
+     * 当前状态是否允许归还。
      *
-     * @return 仅 {@link #BORROWED} 返回 {@code true}
+     * @return 允许归还返回 {@code true}
      */
-    public boolean canBeReturned() {
-        return this == BORROWED;
-    }
+    boolean canBeReturned();
 }

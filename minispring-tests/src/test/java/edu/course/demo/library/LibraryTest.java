@@ -62,7 +62,7 @@ class LibraryTest {
 
         assertTrue(outcome.accepted());
         assertEquals(14, outcome.loanDays());
-        assertEquals(BookState.BORROWED, catalog.find("BOOK-1").state());
+        assertEquals(BorrowedState.INSTANCE, catalog.find("BOOK-1").state());
         assertEquals(1, recordStore.count());
         assertEquals(1, publisher.publishCount());
     }
@@ -73,7 +73,7 @@ class LibraryTest {
 
         assertTrue(outcome.accepted());
         assertEquals(30, outcome.loanDays());
-        assertEquals(BookState.BORROWED, catalog.find("BOOK-2").state());
+        assertEquals(BorrowedState.INSTANCE, catalog.find("BOOK-2").state());
     }
 
     @Test
@@ -84,7 +84,7 @@ class LibraryTest {
 
         assertFalse(outcome.accepted());
         assertEquals("当前状态不可借: 已借出", outcome.reason());
-        assertEquals(BookState.BORROWED, catalog.find("BOOK-1").state());
+        assertEquals(BorrowedState.INSTANCE, catalog.find("BOOK-1").state());
         assertEquals(1, recordStore.count());
         assertEquals(1, publisher.publishCount());
         assertEquals(1, noticeSender.sendCount());
@@ -112,7 +112,7 @@ class LibraryTest {
         ReturnOutcome returned = operations.returnBook("BOOK-1");
 
         assertTrue(returned.accepted());
-        assertEquals(BookState.AVAILABLE, catalog.find("BOOK-1").state());
+        assertEquals(AvailableState.INSTANCE, catalog.find("BOOK-1").state());
 
         BorrowOutcome again = operations.borrow(request("S-002", UserCategory.STUDENT, "BOOK-1"));
         assertTrue(again.accepted());
@@ -125,7 +125,7 @@ class LibraryTest {
 
         assertFalse(outcome.accepted());
         assertTrue(outcome.reason().contains("不可归还"));
-        assertEquals(BookState.AVAILABLE, catalog.find("BOOK-2").state());
+        assertEquals(AvailableState.INSTANCE, catalog.find("BOOK-2").state());
     }
 
     @Test
