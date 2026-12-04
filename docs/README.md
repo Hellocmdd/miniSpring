@@ -11,6 +11,9 @@
 | `design/01-图书借阅需求与验收.md` | 借阅需求 B01–B07 的实现映射、不变式、真实验收结果与限制 | A |
 | `design/02-计算模型.md` | Bean 获取与图书借阅两例：输入输出、规则、伪代码、状态机、算例 | A |
 | `design/03-设计决策记录.md` | D1 统计装饰器、D2 状态对象、D3 注册表独立 | A |
+| `design/04-业务时序图.md` | 获取 LibraryOperations 与 borrow/returnBook 的 Mermaid 时序（业务段） | A |
+| `design/05-README业务演示片段.md` | README 中业务演示命令与真实输出片段 | A |
+| `design/06-AI辅助说明-A.md` | A 角色的 AI 使用范围、人工核对点与局限 | A |
 
 约定：
 
