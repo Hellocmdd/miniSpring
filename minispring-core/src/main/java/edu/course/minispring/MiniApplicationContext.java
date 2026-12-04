@@ -10,7 +10,6 @@ import edu.course.minispring.scope.Scope;
 import edu.course.minispring.scope.SingletonScope;
 
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -36,7 +35,7 @@ import java.util.Objects;
  */
 public class MiniApplicationContext implements BeanFactory, AutoCloseable {
 
-    private final Map<String, BeanDefinition> definitions = new LinkedHashMap<>();
+    private final BeanDefinitionRegistry registry = new BeanDefinitionRegistry();
     private final Map<ScopeType, Scope> scopes = new EnumMap<>(ScopeType.class);
     private final DefaultBeanFactory beanFactory;
     private final MetricsBeanFactory metricsBeanFactory;
@@ -49,7 +48,7 @@ public class MiniApplicationContext implements BeanFactory, AutoCloseable {
     public MiniApplicationContext() {
         scopes.put(ScopeType.SINGLETON, new SingletonScope());
         scopes.put(ScopeType.PROTOTYPE, new PrototypeScope());
-        this.beanFactory = new DefaultBeanFactory(definitions, scopes);
+        this.beanFactory = new DefaultBeanFactory(registry.definitions(), scopes);
         this.metricsBeanFactory = new MetricsBeanFactory(beanFactory);
     }
 
@@ -67,11 +66,7 @@ public class MiniApplicationContext implements BeanFactory, AutoCloseable {
      */
     public void register(String name, Class<?> beanType, ScopeType scope) {
         requireState(ContainerState.NEW, "register");
-        BeanDefinition definition = new BeanDefinition(name, beanType, scope);
-        if (definitions.containsKey(definition.name())) {
-            throw new DuplicateBeanNameException(definition.name());
-        }
-        definitions.put(definition.name(), definition);
+        registry.register(name, beanType, scope);
     }
 
     /**

@@ -25,8 +25,14 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: 构建并运行全部测试
-        run: mvn -B -ntp clean verify
+      - name: 编译主代码（跳过测试）
+        run: mvn -B -ntp -DskipTests clean compile
+
+      - name: 运行全部测试
+        run: mvn -B -ntp test
+
+      - name: 打包校验（跳过测试，验证可交付 jar）
+        run: mvn -B -ntp -DskipTests package
 
       - name: 运行场地演示
         run: >-

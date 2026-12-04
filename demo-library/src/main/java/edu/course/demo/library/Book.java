@@ -12,7 +12,7 @@ public final class Book {
 
     private final String bookId;
     private final String title;
-    private BookState state = BookState.AVAILABLE;
+    private BookState state = AvailableState.INSTANCE;
 
     /**
      * 创建一本可借状态的书。
@@ -61,7 +61,7 @@ public final class Book {
         if (!state.canBeBorrowed()) {
             throw new IllegalStateException("图书 " + bookId + " 当前状态为 " + state.displayName() + "，不能借出");
         }
-        state = BookState.BORROWED;
+        state = BorrowedState.INSTANCE;
     }
 
     /**
@@ -73,7 +73,7 @@ public final class Book {
         if (!state.canBeReturned()) {
             throw new IllegalStateException("图书 " + bookId + " 当前状态为 " + state.displayName() + "，不能归还");
         }
-        state = BookState.AVAILABLE;
+        state = AvailableState.INSTANCE;
     }
 
     /**
@@ -84,10 +84,10 @@ public final class Book {
      * @throws IllegalStateException 当前状态不是可借
      */
     public void markMaintenance() {
-        if (state != BookState.AVAILABLE) {
+        if (!state.canBeBorrowed()) {
             throw new IllegalStateException("图书 " + bookId + " 当前状态为 " + state.displayName() + "，不能送修");
         }
-        state = BookState.MAINTENANCE;
+        state = MaintenanceState.INSTANCE;
     }
 
     private static String requireText(String value, String fieldName) {
