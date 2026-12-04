@@ -1,0 +1,16 @@
+name: CI · feat/b-aop-tests
+
+# B 的开发分支：注解、JDK 接口代理、拦截器与测试体系。
+on:
+  push:
+    branches: ["feat/b-aop-tests"]
+  pull_request:
+    branches: ["feat/b-aop-tests"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/build.yml
