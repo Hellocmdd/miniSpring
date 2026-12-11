@@ -7,6 +7,8 @@ import java.util.Objects;
  *
  * <p>适配器模式下三方各自的契约都不必改动：业务只认 {@code send(recipient, message)}，
  * 第三方只提供 {@code pushText(phone, text)}，转换与失败映射集中在本类。
+ *
+ * @author 张展博（C 负责人：适配器模式实现，对接第三方 LegacySmsClient）
  */
 public class SmsNoticeAdapter implements NoticeSender {
 

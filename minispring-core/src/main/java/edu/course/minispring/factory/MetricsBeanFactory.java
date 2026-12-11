@@ -14,6 +14,8 @@ import java.util.Objects;
  *   <li>工厂内部为解析依赖而发起的递归获取不经过本装饰器，因此不重复计数；</li>
  *   <li>读取快照、销毁等操作不计数。</li>
  * </ul>
+ *
+ * @author 张展博（C 负责人：装饰器模式实现）
  */
 public class MetricsBeanFactory implements BeanFactory {
 

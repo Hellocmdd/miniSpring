@@ -16,6 +16,8 @@ import java.util.Objects;
  * <p>{@code reserve} 标注 {@link Monitored}，执行"保存 → 回执 → 通知 → 返回回执"；
  * 通知渠道由构造器上的 {@link Qualifier} 固定为 {@code emailNotice}，切换渠道只需要换注册的 Bean，
  * 不需要改本类。
+ *
+ * @author 张展博（C 负责人：demo-venue 场地登记业务装配）
  */
 public class VenueService implements VenueOperations {
 
