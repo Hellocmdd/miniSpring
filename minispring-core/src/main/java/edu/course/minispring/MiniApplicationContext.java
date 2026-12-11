@@ -1,5 +1,6 @@
 package edu.course.minispring;
 
+import edu.course.minispring.annotation.Component;
 import edu.course.minispring.exception.ContainerStateException;
 import edu.course.minispring.exception.DuplicateBeanNameException;
 import edu.course.minispring.factory.BeanFactory;
@@ -37,6 +38,7 @@ public class MiniApplicationContext implements BeanFactory, AutoCloseable {
 
     private final BeanDefinitionRegistry registry = new BeanDefinitionRegistry();
     private final Map<ScopeType, Scope> scopes = new EnumMap<>(ScopeType.class);
+    private final ComponentScanner componentScanner = new ComponentScanner(registry);
     private final DefaultBeanFactory beanFactory;
     private final MetricsBeanFactory metricsBeanFactory;
 
@@ -67,6 +69,24 @@ public class MiniApplicationContext implements BeanFactory, AutoCloseable {
     public void register(String name, Class<?> beanType, ScopeType scope) {
         requireState(ContainerState.NEW, "register");
         registry.register(name, beanType, scope);
+    }
+
+    /**
+     * 扫描包目录，把直接标注 {@link Component} 的具体类登记为 singleton 定义。
+     *
+     * <p>扫描只是增加一种定义来源：发现的类交给与 {@link #register} 相同的注册表，创建、注入、
+     * 生命周期与 AOP 完全复用基础容器流程，本方法不创建任何对象。仅允许在 NEW 状态调用；
+     * 只读取普通编译输出目录中的 {@code .class} 文件，不扫描 JAR 或模块路径。
+     *
+     * @param basePackage 要递归扫描的包名，不能为空
+     * @return 本次新登记的定义数量
+     * @throws ContainerStateException    当前状态不是 {@link ContainerState#NEW}
+     * @throws DuplicateBeanNameException 扫描得到的名称与已有定义重名
+     * @throws IllegalArgumentException   包名为空
+     */
+    public int scan(String basePackage) {
+        requireState(ContainerState.NEW, "scan");
+        return componentScanner.scan(basePackage);
     }
 
     /**

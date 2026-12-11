@@ -13,8 +13,8 @@ import java.util.Map;
  * 定义按注册顺序保存在 {@link LinkedHashMap} 中，因为按类型查找时要按这个顺序给出候选；
  * 对外只暴露只读视图，调用方无法绕过重复校验直接改表。
  *
- * <p>它同时是显式注册与（选做的）目录扫描共用的入口：两者都只调用 {@link #register}，
- * 因此名称唯一性只有一份实现。
+ * <p>它同时是显式注册与 {@link ComponentScanner} 目录扫描共用的入口：两者都只调用
+ * {@link #register}，因此名称唯一性只有一份实现。
  */
 public final class BeanDefinitionRegistry {
 
