@@ -16,6 +16,7 @@ Windows（PowerShell / cmd，类路径分隔符为 `;`）：
 java -Dstdout.encoding=UTF-8 -cp "minispring-core\target\classes;demo-venue\target\classes" edu.course.demo.venue.VenueDemo
 java -Dstdout.encoding=UTF-8 -cp "minispring-core\target\classes;demo-library\target\classes" edu.course.demo.library.LibraryDemo
 java -Dstdout.encoding=UTF-8 -cp "minispring-core\target\classes;demo-library\target\classes" edu.course.demo.library.SmsLibraryDemo
+java -Dstdout.encoding=UTF-8 -cp "minispring-core\target\classes;demo-library\target\classes" edu.course.demo.library.CommandQueueDemo
 ```
 
 Linux / macOS（类路径分隔符为 `:`）：
@@ -24,6 +25,7 @@ Linux / macOS（类路径分隔符为 `:`）：
 java -Dstdout.encoding=UTF-8 -cp "minispring-core/target/classes:demo-venue/target/classes" edu.course.demo.venue.VenueDemo
 java -Dstdout.encoding=UTF-8 -cp "minispring-core/target/classes:demo-library/target/classes" edu.course.demo.library.LibraryDemo
 java -Dstdout.encoding=UTF-8 -cp "minispring-core/target/classes:demo-library/target/classes" edu.course.demo.library.SmsLibraryDemo
+java -Dstdout.encoding=UTF-8 -cp "minispring-core/target/classes:demo-library/target/classes" edu.course.demo.library.CommandQueueDemo
 ```
 
 说明：
@@ -31,7 +33,7 @@ java -Dstdout.encoding=UTF-8 -cp "minispring-core/target/classes:demo-library/ta
 - 控制台为 GBK 时必须带 `-Dstdout.encoding=UTF-8`，否则中文回执与通知内容乱码。
 - `LibraryDemo` 用邮件通知渠道，`SmsLibraryDemo` 用短信适配器（`LegacySmsClient` 为模拟实现），
   两个入口装配的是同一套借阅主流程。
-- 全量测试用 `mvn -B clean verify`（8 个测试类、38 个用例）。
+- 全量测试用 `mvn -B clean verify`（10 个测试类、44 个用例）。
 
 ## VenueDemo 关键输出
 
