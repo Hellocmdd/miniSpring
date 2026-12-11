@@ -1,0 +1,51 @@
+digraph G {
+rankdir=TB;
+fontname="Noto Sans CJK SC";
+label="图 4  AOP 与业务调用时序（正常 + 异常路径）"; labelloc=t; fontsize=16;
+node [fontname="Noto Sans CJK SC", fontsize=10, shape=box, style="rounded,filled", color="#5B7FA6"];
+edge [fontname="Noto Sans CJK SC", fontsize=9, color="#4A4A4A"];
+  subgraph cluster_normal {
+    label="正常返回"; fontsize=13; color="#38761D";
+  n0 [label="1  应用 → 接口代理：borrow(request)", fillcolor="#EAF1FB", color="#5B7FA6"];
+  n1 [label="2  接口方法→实现方法，命中 @Monitored\n新建 MethodInvocation", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n2 [label="3  代理 → LogInterceptor：proceed()", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n3 [label="4  log-enter:borrow", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n4 [label="5  Log → TimingInterceptor：proceed()", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n5 [label="6  timer-start:borrow + nanoTime", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n6 [label="7  Timing → 目标：proceed() 链尾反射调用实现方法\n业务内部再协作：策略、状态、记录、事件", fillcolor="#D9EAD3", color="#5B7FA6"];
+  n7 [label="8  目标 → Timing：返回 BorrowOutcome", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n8 [label="9  finally：timer-end:borrow:<n>ms", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n9 [label="10  Timing → Log：返回结果", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n10 [label="11  finally：log-exit:borrow", fillcolor="#FCE5CD", color="#5B7FA6"];
+  n11 [label="12  Log → 代理 → 应用：返回结果", fillcolor="#EAF1FB", color="#5B7FA6"];
+  n0 -> n1;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+  n4 -> n5;
+  n5 -> n6;
+  n6 -> n7;
+  n7 -> n8;
+  n8 -> n9;
+  n9 -> n10;
+  n10 -> n11;
+  }
+  subgraph cluster_abnormal {
+    label="业务抛运行时异常"; fontsize=13; color="#CC0000";
+  a0 [label="1  应用 → 接口代理：borrow(request)", fillcolor="#EAF1FB", color="#5B7FA6"];
+  a1 [label="2  命中 @Monitored，新建 MethodInvocation", fillcolor="#FCE5CD", color="#5B7FA6"];
+  a2 [label="3  进入 LogInterceptor：log-enter", fillcolor="#FCE5CD", color="#5B7FA6"];
+  a3 [label="4  进入 TimingInterceptor：timer-start", fillcolor="#FCE5CD", color="#5B7FA6"];
+  a4 [label="5  链尾反射调用目标：抛出 IllegalStateException", fillcolor="#D9EAD3", color="#5B7FA6"];
+  a5 [label="6  finally：timer-end 仍执行", fillcolor="#FCE5CD", color="#5B7FA6"];
+  a6 [label="7  原异常继续抛 → finally：log-exit 仍执行", fillcolor="#FCE5CD", color="#5B7FA6"];
+  a7 [label="8  原异常原样传播到调用方", fillcolor="#EAF1FB", color="#5B7FA6"];
+  a0 -> a1;
+  a1 -> a2;
+  a2 -> a3;
+  a3 -> a4;
+  a4 -> a5;
+  a5 -> a6;
+  a6 -> a7;
+  }
+}

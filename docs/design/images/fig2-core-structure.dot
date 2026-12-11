@@ -1,0 +1,74 @@
+digraph G {
+rankdir=TB;
+fontname="Noto Sans CJK SC";
+label="图 2  框架核心结构模型"; labelloc=t; fontsize=16;
+node [shape=plaintext, fontname="Noto Sans CJK SC", fontsize=10];
+edge [fontname="Noto Sans CJK SC", fontsize=9, color="#4A4A4A"];
+
+CTX [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF1FB">
+<TR><TD BGCOLOR="#C9DAF8"><B>MiniApplicationContext</B></TD></TR>
+<TR><TD ALIGN="LEFT">- state : ContainerState</TD></TR>
+<TR><TD ALIGN="LEFT">+ register(name, type, scope)</TD></TR>
+<TR><TD ALIGN="LEFT">+ start() / close()</TD></TR>
+<TR><TD ALIGN="LEFT">+ getBean(name) / getBean(type)</TD></TR>
+<TR><TD ALIGN="LEFT">+ getBeanAccessStats()</TD></TR>
+</TABLE>>];
+
+MET [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FFF2CC">
+<TR><TD BGCOLOR="#FFE599"><B>MetricsBeanFactory</B> (装饰器)</TD></TR>
+<TR><TD ALIGN="LEFT">- total / success / fail</TD></TR>
+<TR><TD ALIGN="LEFT">+ getBean(name) / getBean(type)</TD></TR>
+</TABLE>>];
+
+FAC [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF1FB">
+<TR><TD BGCOLOR="#C9DAF8"><B>DefaultBeanFactory</B></TD></TR>
+<TR><TD ALIGN="LEFT">- creationPath / singletonTargets</TD></TR>
+<TR><TD ALIGN="LEFT">+ getBean(name) / getBean(type)</TD></TR>
+<TR><TD ALIGN="LEFT">+ destroySingletons()</TD></TR>
+</TABLE>>];
+
+REG [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E6F4EA">
+<TR><TD BGCOLOR="#B7E1CD"><B>BeanDefinitionRegistry</B></TD></TR>
+<TR><TD ALIGN="LEFT">+ register(name, type, scope)</TD></TR>
+<TR><TD ALIGN="LEFT">+ definitions() : 只读视图</TD></TR>
+</TABLE>>];
+
+SCP [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E6F4EA">
+<TR><TD BGCOLOR="#B7E1CD"><B>Scope</B> (接口)</TD></TR>
+<TR><TD ALIGN="LEFT">+ get(name, creator)</TD></TR>
+<TR><TD ALIGN="LEFT">SingletonScope / PrototypeScope</TD></TR>
+</TABLE>>];
+
+CR [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E6F4EA">
+<TR><TD BGCOLOR="#B7E1CD"><B>ConstructorResolver</B></TD></TR>
+<TR><TD ALIGN="LEFT">+ resolve(definition)</TD></TR>
+</TABLE>>];
+
+LC [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E6F4EA">
+<TR><TD BGCOLOR="#B7E1CD"><B>InitDestroyLifecycle</B></TD></TR>
+<TR><TD ALIGN="LEFT">+ invokeInit / invokeDestroy</TD></TR>
+</TABLE>>];
+
+PXY [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FCE5CD">
+<TR><TD BGCOLOR="#F9CB9C"><B>ProxyFactory</B></TD></TR>
+<TR><TD ALIGN="LEFT">+ create(type, target, interceptors)</TD></TR>
+</TABLE>>];
+
+SCAN [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E6F4EA">
+<TR><TD BGCOLOR="#B7E1CD"><B>ComponentScanner</B> (选做)</TD></TR>
+<TR><TD ALIGN="LEFT">+ scan(basePackage)</TD></TR>
+</TABLE>>];
+
+CTX -> MET [label="对外 getBean"];
+MET -> FAC [label="装饰 delegate"];
+CTX -> REG [label="register"];
+FAC -> REG [label="读取定义"];
+FAC -> SCP [label="按作用域创建"];
+FAC -> CR [label="解析构造器"];
+FAC -> LC [label="初始化 / 销毁"];
+FAC -> PXY [label="有 @Monitored 时创建代理"];
+SCAN -> REG [label="共用注册入口", style=dashed];
+
+{ rank=same; MET; REG; }
+{ rank=same; SCP; CR; LC; PXY; SCAN; }
+}
