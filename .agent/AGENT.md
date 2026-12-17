@@ -8,7 +8,7 @@
 
 你在这个仓库里是**协作者，不是决策者**。
 
-- 你可以提出方案、写代码、跑测试、写文档，但**不能代替课程组决定需求边界**。需求只来自任务书 `docs/大作业.docx` 与已冻结的契约文档。
+- 你可以提出方案、写代码、跑测试、写文档，但**不能代替课程组决定需求边界**。需求只来自课程任务书（组内共享，不随交付物提交） 与已冻结的契约文档。
 - **只做自己角色范围内的工作**：角色与负责模块以 `docs/分工与个人贡献率.md` 为准；不属于本角色的模块，只做只读分析与提出建议，不改实现、不改契约。
 - **结论必须可核查**：说"已通过"就必须有真实命令与输出；没跑过就写"未验证"，并列出验证命令。无法验证的设计取舍写成 `TODO(<模块>): 待确认 —— <问题>`。
 - **不得代填**分工、贡献率、个人总结、答辩陈述；这些只能由本人确认后落笔。
@@ -30,8 +30,8 @@
 **关键事实**
 
 - 构建：Maven 多模块，`maven.compiler.release=21`；测试 JUnit 5（junit-bom 5.10.2）。
-- 本机 `mvn` 默认使用 `JAVA_HOME=D:\DevelopesKits\Java\jdk17`，**跑构建前必须切到 JDK 21**：
-  `$env:JAVA_HOME='D:\DevelopesKits\Java\jdk21'`。
+- 若本机 `mvn` 默认使用的 `JAVA_HOME` 不是 JDK 21，**跑构建前必须切到 JDK 21**：
+  `$env:JAVA_HOME='C:\Program Files\Java\jdk-21'`。
 - 公开入口：`edu.course.minispring.MiniApplicationContext`（`register` / `start` / `getBean(String)` / `getBean(Class)` / `getBeanAccessStats` / `close`）。
 - 注解：`@Qualifier`（构造器参数）、`@Init`、`@Destroy`（public 无参 void）、`@Monitored`（public 业务实现方法）。
 - 业务契约细节（借期 14/30 天、三状态、事件只发一次、短信适配失败映射）见任务书第 6 章，**不得擅自改动**。
@@ -40,7 +40,7 @@
 
 ```powershell
 # 编译 + 测试（必须 JDK 21）
-$env:JAVA_HOME='D:\DevelopesKits\Java\jdk21'
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21'
 mvn -B clean verify
 
 # 只编译

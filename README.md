@@ -17,13 +17,13 @@
 Windows PowerShell 下若 `java -version` 是 17 而 Maven 读的是默认 `JAVA_HOME`，请在每条命令前显式指定：
 
 ```powershell
-$env:JAVA_HOME='D:\DevelopesKits\Java\jdk21'
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21'   # 按本机 JDK 21 安装目录修改
 ```
 
 ## 构建
 
 ```powershell
-$env:JAVA_HOME='D:\DevelopesKits\Java\jdk21'
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21'   # 按本机 JDK 21 安装目录修改
 mvn -B clean verify
 ```
 
@@ -38,7 +38,7 @@ mvn -B -q -DskipTests compile
 先编译，再直接以 `target\classes` 为 classpath 运行四个入口（无需 `exec` 插件）：
 
 ```powershell
-$env:JAVA_HOME='D:\DevelopesKits\Java\jdk21'
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21'   # 按本机 JDK 21 安装目录修改
 mvn -B -q -DskipTests compile
 
 java -cp "minispring-core\target\classes;demo-venue\target\classes" edu.course.demo.venue.VenueDemo

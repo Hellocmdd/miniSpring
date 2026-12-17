@@ -1,0 +1,43 @@
+@startuml
+title 图 4  AOP 与业务调用时序（正常 + 异常路径）
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam backgroundColor #FFFFFF
+skinparam sequenceArrowThickness 1
+skinparam responseMessageBelowArrow true
+
+actor 应用 as APP
+participant "接口代理\n(JDK Proxy)" as PXY
+participant "LogInterceptor\n(外层)" as LOG
+participant "TimingInterceptor\n(内层)" as TIM
+participant "目标\n(业务实现)" as TGT
+
+group 正常返回
+  APP -> PXY : 1  borrow(request)
+  note right of PXY : 接口方法→实现方法，命中 @Monitored\n新建 MethodInvocation
+  PXY -> LOG : 2  proceed()
+  note right of LOG : 3  log-enter:borrow
+  LOG -> TIM : 4  proceed()
+  note right of TIM : 5  timer-start:borrow + nanoTime
+  TIM -> TGT : 6  proceed() 链尾反射调用实现方法
+  note right of TGT : 业务内部再协作：策略、状态、记录、事件
+  TGT --> TIM : 7  BorrowOutcome
+  note right of TIM : 8  finally：timer-end:borrow:<n>ms
+  TIM --> LOG : 9  返回结果
+  note right of LOG : 10  finally：log-exit:borrow
+  LOG --> PXY : 11  返回结果
+  PXY --> APP : 12  返回结果
+end
+
+group 业务抛运行时异常
+  APP -> PXY : 1  borrow(request)
+  note right of PXY : 命中 @Monitored，新建 MethodInvocation
+  PXY -> LOG : 2  log-enter
+  LOG -> TIM : 3  timer-start
+  TIM -> TGT : 4  链尾反射调用目标
+  TGT --> TIM : 抛出 IllegalStateException
+  note right of TIM : 5  finally：timer-end 仍执行
+  TIM --> LOG : 原异常继续抛
+  note right of LOG : 6  finally：log-exit 仍执行
+  LOG --> APP : 7  原异常原样传播到调用方
+end
+@enduml

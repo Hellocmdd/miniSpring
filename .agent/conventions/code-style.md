@@ -61,7 +61,7 @@
 
 ## 9. 风格门禁
 
-- `$env:JAVA_HOME='D:\DevelopesKits\Java\jdk21'; mvn -B clean verify` 必须通过。
+- `$env:JAVA_HOME='C:\Program Files\Java\jdk-21'; mvn -B clean verify` 必须通过。
 - 新增 public 类型/方法必须同时提交 Javadoc（见 `comment-style.md`）。
 
 ## 10. 硬性禁止

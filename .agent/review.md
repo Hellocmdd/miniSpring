@@ -41,7 +41,7 @@
 ## 审查前必须执行的命令
 
 ```powershell
-$env:JAVA_HOME='D:\DevelopesKits\Java\jdk21'
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21'
 mvn -B -q clean verify
 git diff --stat main...HEAD
 ```

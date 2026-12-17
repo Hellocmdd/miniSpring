@@ -1,0 +1,21 @@
+@startuml
+title 图 6  归还路径时序（returnBook 不经代理）
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam backgroundColor #FFFFFF
+skinparam responseMessageBelowArrow true
+
+actor "应用（LibraryDemo）" as APP
+participant "LibraryService" as SVC
+participant "BookCatalog / Book" as BOOK
+
+APP -> SVC : returnBook(bookId)
+SVC -> BOOK : find(bookId)
+alt 图书不存在
+  SVC --> APP : rejected("图书不存在: <bookId>")
+else state.canBeReturned() == false
+  SVC --> APP : rejected("当前状态不可归还: 可借 / 维护中")
+else BORROWED
+  SVC -> BOOK : markReturned()（BORROWED → AVAILABLE）
+  SVC --> APP : ReturnOutcome.ok()
+end
+@enduml

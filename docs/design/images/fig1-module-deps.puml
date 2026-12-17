@@ -1,0 +1,22 @@
+@startuml
+title 图 1  模块依赖结构
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam componentStyle rectangle
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #4A4A4A
+skinparam component {
+  BackgroundColor #EAF1FB
+  BorderColor #5B7FA6
+}
+
+component "minispring-tests\nT01–T18 / V01–V02 / L01–L08 / S01–S06" as TESTS
+component "demo-venue\n场地登记" as VENUE
+component "demo-library\n图书借阅 + 短信适配" as LIB
+component "minispring-core\n容器 + AOP" as CORE #D9EAD3
+
+TESTS --> CORE
+TESTS --> VENUE
+TESTS --> LIB
+VENUE --> CORE
+LIB --> CORE
+@enduml

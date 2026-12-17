@@ -53,7 +53,7 @@
 ## 运行命令
 
 ```powershell
-$env:JAVA_HOME='D:\DevelopesKits\Java\jdk21'
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21'
 mvn -B -pl minispring-tests -am test
 mvn -B clean verify
 ```

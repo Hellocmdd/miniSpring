@@ -1,0 +1,62 @@
+@startuml
+title 图 2  框架核心结构模型
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #4A4A4A
+skinparam classAttributeIconSize 0
+
+class MiniApplicationContext <<外观 + 状态机>> #EAF1FB {
+  - state : ContainerState
+  + register(name, type, scope)
+  + start() / close()
+  + getBean(name) / getBean(type)
+  + getBeanAccessStats()
+}
+
+class MetricsBeanFactory <<装饰器>> #FFF2CC {
+  - total / success / fail
+  + getBean(name) / getBean(type)
+}
+
+class DefaultBeanFactory #EAF1FB {
+  - creationPath / singletonTargets
+  + getBean(name) / getBean(type)
+  + destroySingletons()
+}
+
+interface BeanDefinitionRegistry #E6F4EA {
+  + register(name, type, scope)
+  + definitions() : 只读视图
+}
+
+interface Scope #E6F4EA {
+  + get(name, creator)
+}
+class SingletonScope
+class PrototypeScope
+
+class ConstructorResolver #E6F4EA {
+  + resolve(definition)
+}
+class InitDestroyLifecycle #E6F4EA {
+  + invokeInit / invokeDestroy
+}
+class ProxyFactory #FCE5CD {
+  + create(type, target, interceptors)
+}
+class ComponentScanner <<选做>> #E6F4EA {
+  + scan(basePackage)
+}
+
+MiniApplicationContext --> MetricsBeanFactory : 对外 getBean
+MetricsBeanFactory --> DefaultBeanFactory : 装饰 delegate
+MiniApplicationContext --> BeanDefinitionRegistry : register
+DefaultBeanFactory --> BeanDefinitionRegistry : 读取定义
+DefaultBeanFactory --> Scope : 按作用域创建
+Scope <|.. SingletonScope
+Scope <|.. PrototypeScope
+DefaultBeanFactory --> ConstructorResolver : 解析构造器
+DefaultBeanFactory --> InitDestroyLifecycle : 初始化 / 销毁
+DefaultBeanFactory --> ProxyFactory : 有 @Monitored 时创建代理
+ComponentScanner .> BeanDefinitionRegistry : 共用注册入口
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+title 图 5  业务协作时序：获取 LibraryOperations 与 borrow 调用
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam backgroundColor #FFFFFF
+skinparam responseMessageBelowArrow true
+
+actor "应用（LibraryDemo）" as APP
+participant "MiniApplicationContext" as CTX
+participant "DefaultBeanFactory" as FAC
+participant "业务代理（JDK Proxy）" as PXY
+participant "LibraryService" as SVC
+participant "AbstractBorrowWorkflow" as WF
+participant "BookCatalog / Book" as BOOK
+participant "BorrowRecordStore" as STORE
+participant "BorrowEventPublisher" as PUB
+participant "NoticeListener /\nAuditListener" as LSN
+
+group 阶段一：获取 LibraryOperations（首次，SINGLETON）
+  APP -> CTX : register("libraryService", LibraryService.class, SINGLETON)
+  APP -> CTX : getBean(LibraryOperations.class)
+  CTX -> FAC : getBean(LibraryOperations.class)
+  note over FAC : 作用域未命中 → 进入创建流程
+  note over FAC : 解析唯一 public 构造器，得到 4 个依赖名称
+  note over FAC : 递归 getBean 解析 catalog / store / router / publisher
+  FAC -> SVC : new LibraryService(依赖…)
+  FAC -> SVC : @Init（本类无）
+  note over FAC : 检测 @Monitored → 生成 JDK 接口代理
+  FAC --> CTX : 代理对象（实现类类型被拒绝）
+  CTX --> APP : 代理对象
+end
+
+group 阶段二：borrow(request)，业务在代理之后执行
+  APP -> PXY : borrow(request)
+  note over PXY : log-enter → timer-start
+  PXY -> SVC : 反射调用实现方法
+  SVC -> WF : executeBorrow(request)
+  WF -> BOOK : findBook(bookId)
+  alt 图书不存在
+    WF --> SVC : rejected("图书不存在: <bookId>")
+  else 状态不可借（BORROWED / MAINTENANCE）
+    WF -> BOOK : state.canBeBorrowed() == false
+    WF --> SVC : rejected("当前状态不可借: 已借出 / 维护中")
+  else 允许借阅
+    WF -> BOOK : markBorrowed()（AVAILABLE → BORROWED）
+    note over WF : determineLoanDays(category)\n（学生 14 / 教师 30）
+    WF -> STORE : add(new BorrowRecord(...))
+    WF -> PUB : publish(BorrowSucceededEvent)
+    PUB -> LSN : onBorrowSucceeded(event)
+    LSN --> PUB : 通知发送 / 审计追加
+    WF --> SVC : accepted(loanDays)
+  end
+  SVC --> PXY : BorrowOutcome
+  note over PXY : timer-end → log-exit
+  PXY --> APP : BorrowOutcome
+end
+@enduml
